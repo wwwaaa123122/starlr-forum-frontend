@@ -31,11 +31,6 @@ export function PostEditorPage() {
   const [tagInput, setTagInput] = useState('');
   const [tags, setTags] = useState<string[]>([]);
 
-  const { data: popularTags } = useQuery({
-    queryKey: ['popular-tags'],
-    queryFn: () => api<{ tags: { name: string; count: number }[] }>('/api/posts/tags'),
-    staleTime: 5 * 60 * 1000,
-  });
   const [submitting, setSubmitting] = useState(false);
   const contentRef = useRef<HTMLTextAreaElement>(null);
 
@@ -187,7 +182,7 @@ export function PostEditorPage() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="tags">标签（最多 5 个）</Label>
+            <Label htmlFor="tags">标签（可选，最多 5 个）</Label>
             <Input
               id="tags"
               value={tagInput}
@@ -213,30 +208,6 @@ export function PostEditorPage() {
                     #{tag} ×
                   </Badge>
                 ))}
-              </div>
-            )}
-            {(popularTags?.tags ?? []).length > 0 && (
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-muted-foreground text-xs">热门：</span>
-                {(popularTags?.tags ?? [])
-                  .filter((t) => !tags.includes(t.name))
-                  .slice(0, 8)
-                  .map((t) => (
-                    <Badge
-                      key={t.name}
-                      variant="outline"
-                      className="cursor-pointer hover:bg-muted"
-                      onClick={() => {
-                        if (tags.length >= 5) {
-                          toast.error('最多 5 个标签');
-                          return;
-                        }
-                        setTags([...tags, t.name]);
-                      }}
-                    >
-                      #{t.name}
-                    </Badge>
-                  ))}
               </div>
             )}
           </div>

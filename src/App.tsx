@@ -15,6 +15,7 @@ const PostDetailPage = lazy(() => import('@/pages/post-detail').then((m) => ({ d
 const PostEditorPage = lazy(() => import('@/pages/post-editor').then((m) => ({ default: m.PostEditorPage })));
 const LoginPage = lazy(() => import('@/pages/login').then((m) => ({ default: m.LoginPage })));
 const AppAuthPage = lazy(() => import('@/pages/app-auth').then((m) => ({ default: m.AppAuthPage })));
+const SsoBridgePage = lazy(() => import('@/pages/sso-bridge').then((m) => ({ default: m.SsoBridgePage })));
 const OAuthCallback = lazy(() => import('@/pages/oauth-callback'));
 const ForgotPasswordPage = lazy(() => import('@/pages/forgot-password').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('@/pages/reset-password').then((m) => ({ default: m.ResetPasswordPage })));
@@ -43,8 +44,8 @@ function RouteFallback() {
 export default function App() {
   initConsent();
   const { pathname } = useLocation();
-  // Android 登录桥接页是独立全屏页面，不挂站点顶栏/页脚/Cookie 横幅
-  const bare = pathname.replace(/\/+$/, '') === '/app-auth';
+  // Android 登录桥接页 / 站点登录同步页都是独立全屏页面，不挂站点顶栏/页脚/Cookie 横幅
+  const bare = ['/app-auth', '/sso-bridge'].includes(pathname.replace(/\/+$/, ''));
   return (
     <div className="flex min-h-dvh flex-col">
       <ScrollToTop />
@@ -77,6 +78,7 @@ export default function App() {
           <Route path="/me/favorites" element={<MyFavoritesPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/app-auth" element={<AppAuthPage />} />
+          <Route path="/sso-bridge" element={<SsoBridgePage />} />
           <Route path="/auth/github/done" element={<OAuthCallback />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />

@@ -43,8 +43,16 @@ src/
   pages/settings/    # 设置页子组件（sessions-card / password-card / security-card）
   pages/             # home categories post-detail post-editor login register
                      # forgot-password reset-password settings user notifications
-                     # search my-lists legal not-found
+                     # search my-lists legal not-found app-auth sso-bridge
 ```
+
+## 站点登录同步（/sso-bridge）
+
+第三方站点（目前是 zako.mom）要复用论坛登录态时，把用户送到 `/sso-bridge?redirect=<回跳绝对地址>&challenge=<随机串>`：
+本页在论坛源上读 `xc.access` → 后端 `/api/auth/site-login/issue` 换一次性 ticket →
+跳回 `<redirect>#sso_ticket=…&sso_challenge=…`（未登录 `#sso=none`，失败 `#sso=error&reason=…`）。
+回跳域名必须命中后端 `/api/auth/site-login/origins` 白名单（`/admin/sso` 维护），否则本页拒绝跳转。
+`lib/web-session.ts` 是「读取本域登录态」的公共实现（`/app-auth` 里还有一份等价的旧拷贝，后续可合并）。
 
 ## 设计系统（2026-10-31 统一改造）
 

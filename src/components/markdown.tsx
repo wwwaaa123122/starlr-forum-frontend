@@ -11,38 +11,51 @@ import { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
-import { createLowlight, type LanguageFn } from 'lowlight';
+import { createLowlight } from 'lowlight';
+import javascript from 'highlight.js/lib/languages/javascript';
+import typescript from 'highlight.js/lib/languages/typescript';
+import json from 'highlight.js/lib/languages/json';
+import bash from 'highlight.js/lib/languages/bash';
+import shell from 'highlight.js/lib/languages/shell';
+import sql from 'highlight.js/lib/languages/sql';
+import css from 'highlight.js/lib/languages/css';
+import xml from 'highlight.js/lib/languages/xml';
+import markdown from 'highlight.js/lib/languages/markdown';
+import python from 'highlight.js/lib/languages/python';
+import go from 'highlight.js/lib/languages/go';
+import rust from 'highlight.js/lib/languages/rust';
+import java from 'highlight.js/lib/languages/java';
+import yaml from 'highlight.js/lib/languages/yaml';
+import diff from 'highlight.js/lib/languages/diff';
+import c from 'highlight.js/lib/languages/c';
+import cpp from 'highlight.js/lib/languages/cpp';
 import { cn } from '@/lib/utils';
 
 // highlight.js 语言子集：只注册论坛常见语言，替代 lowlight 默认的 37 种 common
 // 全量注册，明显减小 vendor-markdown 产物体积（未覆盖语言回退为无高亮纯文本）。
+// 必须静态传入语法定义：lowlight.highlight 是同步 API，若传 () => import(...) 异步加载器，
+// highlight.js 会把 Promise 当语法对象导致所有代码块静默失去高亮（relevance=0）。
 // 注意 rehype-highlight 的 `languages` 选项不会替换它默认静态 import 的 common，
 // 故此处内联一个精简版高亮插件（逻辑与 rehype-highlight 一致：仅处理 pre>code）。
-const highlightLanguages = {
-  javascript: () => import('highlight.js/lib/languages/javascript'),
-  typescript: () => import('highlight.js/lib/languages/typescript'),
-  json: () => import('highlight.js/lib/languages/json'),
-  bash: () => import('highlight.js/lib/languages/bash'),
-  shell: () => import('highlight.js/lib/languages/shell'),
-  sql: () => import('highlight.js/lib/languages/sql'),
-  css: () => import('highlight.js/lib/languages/css'),
-  xml: () => import('highlight.js/lib/languages/xml'),
-  markdown: () => import('highlight.js/lib/languages/markdown'),
-  python: () => import('highlight.js/lib/languages/python'),
-  go: () => import('highlight.js/lib/languages/go'),
-  rust: () => import('highlight.js/lib/languages/rust'),
-  java: () => import('highlight.js/lib/languages/java'),
-  yaml: () => import('highlight.js/lib/languages/yaml'),
-  diff: () => import('highlight.js/lib/languages/diff'),
-  c: () => import('highlight.js/lib/languages/c'),
-  cpp: () => import('highlight.js/lib/languages/cpp'),
-};
-
-const lowlight = createLowlight(
-  Object.fromEntries(
-    Object.entries(highlightLanguages).map(([name, load]) => [name, () => load().then((m) => m.default)]),
-  ) as unknown as Record<string, LanguageFn>,
-);
+const lowlight = createLowlight({
+  javascript,
+  typescript,
+  json,
+  bash,
+  shell,
+  sql,
+  css,
+  xml,
+  markdown,
+  python,
+  go,
+  rust,
+  java,
+  yaml,
+  diff,
+  c,
+  cpp,
+});
 
 /** code 块 language-* class → lowlight 语言名（不认识的返回 undefined，跳过高亮） */
 function codeLanguage(node: { properties?: { className?: unknown } }): string | undefined {
